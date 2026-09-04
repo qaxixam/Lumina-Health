@@ -6,12 +6,13 @@ import "./App.css";
 
 import Layout from "./layout/Layout";
 import Herosection from "./components/Herosection";
+import Home from "./pages/Home";
 
 function App() {
   return (
     <>
       <Layout>
-        <Herosection />
+        <Home />
       </Layout>
     </>
   );
