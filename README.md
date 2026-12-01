@@ -1,6 +1,8 @@
-# Lumina Health Blog
+# Lumina Health
 
-A polished React + Vite health blog powered by Contentful.
+A health blog built with React, Vite and Tailwind CSS v4, powered by Contentful.
+The site follows the sun: Morning, Midday and Evening change the sky, colours and which topics are featured
+(Evening doubles as dark mode). The default is chosen from the reader's local time.
 
 ## Run locally
 
@@ -9,23 +11,24 @@ npm install
 npm run dev
 ```
 
-Copy `.env.example` to `.env` and add your Contentful Space ID and Delivery API token.
+Create a `.env` file with your Contentful credentials:
 
-## Production checks
+```
+VITE_CONTENTFUL_SPACE_ID=...
+VITE_CONTENTFUL_ACCESS_TOKEN=...
+```
+
+## Checks
 
 ```bash
 npm run lint
 npm run build
 ```
 
-## What was improved
+## Structure
 
-- Reworked the visual system with a calm editorial health aesthetic, responsive layouts, stronger typography and consistent spacing.
-- Redesigned the navbar, hero, article cards, library filters, article detail page, newsletter and footer.
-- Improved mobile navigation with backdrop, active states and body-scroll locking.
-- Fixed broken internal routes by adding backwards-compatible redirects for `/journal`, `/stories` and `/contact`.
-- Made article metadata safer by supporting both `title` and the existing `tittle` Contentful field, normalizing Contentful asset URLs, and avoiding duplicated `min read` text.
-- Improved Contentful fetching with optional category support, deterministic latest-first sorting, caching and a small retry policy.
-- Improved search to include title, description, author and category, with a clear-search action.
-- Added proper loading, empty and error states.
-- Added accessible labels and better image fallback handling.
+- `src/pages` — Home, Blogs (articles), Topics, Post, About, Contact, Disclaimer, NotFound
+- `src/components` — Navbar, Footer, Sky, PostCard, Newsletter, TimeTabs, Reveal, Icons
+- `src/theme` — time-of-day context and provider
+- `src/hooks/useFetchPosts.js` — Contentful fetching (TanStack Query)
+- `src/utils` — Contentful client, rich-text rendering, formatting helpers
