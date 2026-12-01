@@ -1,131 +1,72 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useLocation } from "react-router";
+import TimeTabs from "./TimeTabs";
+import { CloseIcon, MenuIcon } from "./Icons";
 
-const navLinks = [
+const links = [
   { to: "/", label: "Home", end: true },
   { to: "/blogs", label: "Articles" },
+  { to: "/topics", label: "Topics" },
   { to: "/about", label: "About" },
+  { to: "/contact", label: "Contact" },
 ];
 
+export function Brand({ className = "" }) {
+  return (
+    <Link to="/" aria-label="Lumina Health home" className={`inline-flex items-center gap-2.5 font-display text-[1.65rem] font-bold tracking-tight ${className}`}>
+      <span className="h-[22px] w-[22px] rounded-full bg-sun shadow-[0_0_0_5px_#ffffff55,0_0_22px_var(--sun)]" aria-hidden="true" />
+      Lumina
+    </Link>
+  );
+}
+
 export default function Navbar() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [solid, setSolid] = useState(false);
+  const { pathname } = useLocation();
 
   useEffect(() => {
-    document.body.classList.toggle("menu-open", isMenuOpen);
-    return () => document.body.classList.remove("menu-open");
-  }, [isMenuOpen]);
-
-  useEffect(() => {
-    const close = () => setIsMenuOpen(false);
-    window.addEventListener("resize", close);
-    return () => window.removeEventListener("resize", close);
+    const on = () => setSolid(window.scrollY > 24);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
   }, []);
 
+  useEffect(() => { document.body.style.overflow = open ? "hidden" : ""; return () => { document.body.style.overflow = ""; }; }, [open]);
+
+  const tone = solid || open ? "bg-bg/85 text-fg backdrop-blur-xl border-b border-line" : "text-[var(--on-sky)]";
+  const linkCls = ({ isActive }) =>
+    `rounded-full px-3.5 py-2 text-[.95rem] font-semibold transition-colors ${isActive ? "bg-current/10 underline decoration-2 underline-offset-8" : "hover:bg-current/10"}`;
+
   return (
-    <header className="site-header">
-      <div className="container-wide nav-shell">
-        <Link
-          to="/"
-          className="brand"
-          onClick={() => setIsMenuOpen(false)}
-          aria-label="Lumina Health home"
-        >
-          <span className="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 32 32" fill="none">
-              <path
-                d="M16.2 27C10.5 23.2 7 17.5 7 11.2 12.9 12.1 17.5 15 19.5 19.8"
-                stroke="currentColor"
-                strokeWidth="2.6"
-                strokeLinecap="round"
-              />
-              <path
-                d="M18 26.8c-.1-7.2 3.2-13.1 9.2-17.1.2 7.6-3.2 13.9-9.2 17.1Z"
-                fill="currentColor"
-                opacity=".35"
-              />
-              <path
-                d="M16.3 27.1c.6-7.2 4.2-13.2 10.8-17"
-                stroke="currentColor"
-                strokeWidth="2.6"
-                strokeLinecap="round"
-              />
-            </svg>
-          </span>
-          <span>
-            <strong>Lumina</strong>
-            <em>Health</em>
-          </span>
-        </Link>
-
-        <nav className="desktop-nav" aria-label="Primary navigation">
-          {navLinks.map(({ to, label, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              className={({ isActive }) =>
-                isActive ? "nav-link active" : "nav-link"
-              }
-            >
-              {label}
-            </NavLink>
-          ))}
+    <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${tone}`} key={pathname + "h"}>
+      <div className="wrap flex h-[72px] items-center justify-between gap-4">
+        <Brand />
+        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
+          {links.map((l) => <NavLink key={l.to} {...l} className={linkCls}>{l.label}</NavLink>)}
         </nav>
-
-        <div className="nav-actions">
-          <Link
-            to="/blogs"
-            className="nav-search"
-            aria-label="Explore articles"
-            title="Explore articles"
-          >
-          
-          </Link>
-          <Link to="/blogs" className="button button-dark nav-cta">
-            Explore articles
-          </Link>
+        <div className="flex items-center gap-3">
+          <TimeTabs iconsOnly className="!p-0.5" />
+          <Link to="/contact#subscribe" className="btn btn-solid hidden !min-h-11 sm:inline-flex">Subscribe</Link>
           <button
-            className="menu-toggle"
-            onClick={() => setIsMenuOpen((open) => !open)}
-            aria-expanded={isMenuOpen}
-            aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+            className="grid h-11 w-11 place-items-center rounded-full border border-current/30 lg:hidden"
+            aria-expanded={open} aria-controls="mnav" aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen((o) => !o)}
           >
-            {isMenuOpen ? "✕" : "☰"}
+            {open ? <CloseIcon className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
           </button>
         </div>
       </div>
-
-      {isMenuOpen && (
-        <button
-          className="mobile-backdrop"
-          aria-label="Close menu"
-          onClick={() => setIsMenuOpen(false)}
-        />
-      )}
-      <div className={`mobile-menu ${isMenuOpen ? "open" : ""}`}>
-        <div className="mobile-menu-inner">
-          {navLinks.map(({ to, label, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              onClick={() => setIsMenuOpen(false)}
-              className={({ isActive }) =>
-                isActive ? "mobile-nav-link active" : "mobile-nav-link"
-              }
-            >
-              {label}
+      {open && (
+        <nav id="mnav" aria-label="Mobile" className="wrap flex h-[calc(100dvh-72px)] flex-col gap-1 overflow-auto pb-10 pt-4 lg:hidden">
+          {links.map((l) => (
+            <NavLink key={l.to} {...l} onClick={() => setOpen(false)} className="border-b border-line py-4 font-display text-4xl font-bold">
+              {l.label}
             </NavLink>
           ))}
-          <Link
-            to="/blogs"
-            className="button button-dark"
-            onClick={() => setIsMenuOpen(false)}
-          >
-            Explore articles
-          </Link>
-        </div>
-      </div>
+          <Link to="/contact#subscribe" onClick={() => setOpen(false)} className="btn btn-solid mt-6">Subscribe</Link>
+        </nav>
+      )}
     </header>
   );
 }
