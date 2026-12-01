@@ -7,7 +7,7 @@ import Reveal from "../components/Reveal";
 import { ArrowIcon, HeartIcon, LeafIcon, ShieldIcon, TimeIcon } from "../components/Icons";
 import { useFetchPosts } from "../hooks/useFetchPosts";
 import { CATEGORIES, TIMES, TIME_KEYS, inSlot, sameCat, useTime } from "../theme/timeContext";
-import { fixUrl, minutes } from "../utils/format";
+import { imgUrl, minutes } from "../utils/format";
 
 const pillars = [
   [LeafIcon, "Plain words", "No jargon walls. If a ten-year-old can't follow the sentence, we rewrite it."],
@@ -46,7 +46,7 @@ export default function Home() {
                 className={`lift group text-left ${["tilt-1", "tilt-2", "tilt-3"][i]} ${i > 0 ? "hidden md:block" : ""}`}
               >
                 <div className="card overflow-hidden rounded-3xl p-2.5 shadow-2xl shadow-black/20 !text-fg">
-                  <img src={fixUrl(p.image)} alt="" width="500" height="340" className="aspect-[4/3] w-full rounded-2xl object-cover" />
+                  <img src={imgUrl(p.image, 600)} alt="" width="600" height="450" className="aspect-[4/3] w-full rounded-2xl object-cover object-[50%_25%]" />
                   <div className="px-2 pb-2 pt-3">
                     <span className="text-xs font-bold text-accent">{p.category}</span>
                     <p className="line-clamp-2 font-display text-lg font-bold leading-tight">{p.title}</p>

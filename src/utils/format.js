@@ -9,9 +9,18 @@ export const readTimeText = (t) => (!t ? "4 min read" : String(t).includes("min"
 
 export const plainText = (d, n = 140) => (!d ? "" : typeof d === "string" ? d : getCardText(d, n));
 
+/** Contentful Images API: right-sized, modern-format images instead of the full original. */
+export const imgUrl = (url, w = 800) => {
+  const u = fixUrl(url);
+  return u.includes("ctfassets.net") ? `${u}?w=${w}&fm=webp&q=80` : u;
+};
+
+/** "Sep 1, 2026, 12:00 PM" -> "Sep 1, 2026" */
+export const shortDate = (d) => (d ? String(d).split(",").slice(0, 2).join(",") : "");
+
 export const avatarUrl = (name, url) =>
   typeof url === "string" && url.trim()
-    ? fixUrl(url)
+    ? imgUrl(url, 128)
     : `https://ui-avatars.com/api/?name=${encodeURIComponent(name || "Lumina")}&background=ffd25e&color=241a2b&bold=true`;
 
 export const minutes = (t) => parseInt(String(t), 10) || 4;
