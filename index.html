@@ -9,6 +9,17 @@
     <title>Lumina Health — Feel better. Live brighter.</title>
   </head>
   <body>
+    <script>
+      // Apply the saved (or local-time) sky before first paint to avoid a colour flash.
+      (function () {
+        var t; try { t = localStorage.getItem("lumina-time"); } catch (e) {}
+        if (t !== "morning" && t !== "noon" && t !== "dusk") {
+          var h = new Date().getHours();
+          t = h >= 5 && h < 11 ? "morning" : h >= 11 && h < 17 ? "noon" : "dusk";
+        }
+        document.body.dataset.time = t;
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

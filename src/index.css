@@ -1,1 +1,135 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Figtree:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
+
+/*
+  LUMINA — "Daylight"
+  The whole site follows the sun. Morning / Midday / Evening re-colours the sky, the page and the
+  cards (Evening doubles as dark mode). The default is picked from the reader's local time.
+*/
+@property --sky1 { syntax: "<color>"; inherits: true; initial-value: #ffe3b3; }
+@property --sky2 { syntax: "<color>"; inherits: true; initial-value: #ff9d6c; }
+@property --sky3 { syntax: "<color>"; inherits: true; initial-value: #e9576b; }
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #fff7ea; }
+@property --fg { syntax: "<color>"; inherits: true; initial-value: #241a2b; }
+@property --card { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+
+:root,
+body[data-time="morning"] {
+  --bg: #fff7ea; --fg: #241a2b; --muted: #65556a; --card: #ffffff; --line: #241a2b1f;
+  --sky1: #ffe3b3; --sky2: #ff9d6c; --sky3: #e9576b; --sun: #ffd25e; --on-sky: #2a1226; --accent: #c93a22;
+  --sunw: 900px; --sunb: -300px; --sunbc: -230px;
+}
+body[data-time="noon"] {
+  --bg: #f1f8ff; --fg: #0d2a47; --muted: #45607b; --card: #ffffff; --line: #0d2a471f;
+  --sky1: #e6f4ff; --sky2: #8fcaff; --sky3: #3f95e8; --sun: #fff3a0; --on-sky: #0a2440; --accent: #1668c2;
+  --sunw: 380px; --sunb: 250px; --sunbc: 70px;
+}
+body[data-time="dusk"] {
+  --bg: #16133a; --fg: #fff4e6; --muted: #bdb6da; --card: #231f52; --line: #fff4e62b;
+  --sky1: #5d4a9c; --sky2: #2d2658; --sky3: #14122e; --sun: #f4b8d4; --on-sky: #fff4e6; --accent: #ffa9c2;
+  --sunw: 900px; --sunb: -470px; --sunbc: -330px;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-sun: var(--sun);
+  --color-accent: var(--accent);
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "Figtree", system-ui, sans-serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--fg);
+    font-family: var(--font-sans); font-size: 18px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    transition: --bg .8s, --fg .8s, --card .8s, --sky1 .8s, --sky2 .8s, --sky3 .8s;
+  }
+  h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -.03em; line-height: 1.02; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  a, button, summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  img { display: block; max-width: 100%; }
+  ::selection { background: var(--sun); color: #241a2b; }
+}
+
+@layer components {
+  .wrap { width: min(1200px, calc(100% - 2.5rem)); margin-inline: auto; }
+  .fs-hero { font-size: clamp(3.2rem, 9vw, 7.8rem); line-height: .96; }
+  .fs-page { font-size: clamp(2.8rem, 7vw, 5.6rem); line-height: .98; }
+  .fs-sec { font-size: clamp(2.2rem, 4.6vw, 3.7rem); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 48px;
+    padding: .65rem 1.4rem; border-radius: 999px; font-weight: 600; font-size: 1rem;
+    transition: transform .2s, box-shadow .2s, background-color .2s, color .2s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-solid { background: var(--fg); color: var(--bg); }
+  .btn-solid:hover { box-shadow: 0 10px 24px -8px var(--fg); transform: translateY(-2px); }
+  .btn-glass { background: #ffffff55; backdrop-filter: blur(10px); border: 1px solid #ffffff77; color: var(--on-sky); }
+  .btn-glass:hover { background: #ffffff88; }
+  .btn-line { border: 1.5px solid var(--fg); }
+  .btn-line:hover { background: var(--fg); color: var(--bg); }
+
+  .chip { display: inline-flex; align-items: center; gap: .35rem; padding: .22rem .8rem; border-radius: 999px; background: var(--sun); color: #241a2b; font-weight: 600; font-size: .82rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 28px; }
+  .glass { background: color-mix(in srgb, var(--card) 70%, transparent); backdrop-filter: blur(14px); border: 1px solid #ffffff44; }
+  .field { width: 100%; min-height: 50px; padding: .7rem 1.1rem; border-radius: 16px; border: 1.5px solid var(--line); background: var(--card); color: var(--fg); font: inherit; }
+  .field:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
+
+  /* ---- Sky ---- */
+  .sky { position: relative; overflow: hidden; color: var(--on-sky); background: linear-gradient(180deg, var(--sky3) 0%, var(--sky2) 55%, var(--sky1) 100%); }
+  .sky-sun {
+    position: absolute; left: 50%; bottom: var(--sunb); width: var(--sunw); aspect-ratio: 1; border-radius: 50%; transform: translateX(-50%);
+    background: radial-gradient(circle, var(--sun) 0 38%, #ffffff44 38.5% 52%, #ffffff22 52.5% 68%, #ffffff11 68.5%);
+    transition: bottom 1.1s cubic-bezier(.3,.8,.2,1), width 1.1s cubic-bezier(.3,.8,.2,1);
+  }
+  .sky[data-compact] .sky-sun { left: auto; right: -90px; transform: none; bottom: var(--sunbc); width: min(520px, 90vw); }
+  .cloud { position: absolute; height: 42px; border-radius: 99px; background: #ffffffcc; filter: blur(.5px); transition: opacity 1s; animation: drift 60s linear infinite; }
+  .cloud::before, .cloud::after { content: ""; position: absolute; background: inherit; border-radius: 50%; }
+  .cloud::before { width: 50px; height: 50px; left: 18%; top: -24px; }
+  .cloud::after { width: 36px; height: 36px; left: 50%; top: -16px; }
+  body[data-time="dusk"] .cloud { opacity: 0; }
+  .stars { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s; animation: twinkle 5s ease-in-out infinite;
+    background-image:
+      radial-gradient(1.6px 1.6px at 8% 22%, #fff, transparent), radial-gradient(1.2px 1.2px at 17% 62%, #fff, transparent),
+      radial-gradient(1.8px 1.8px at 28% 14%, #fff, transparent), radial-gradient(1.2px 1.2px at 38% 48%, #fff, transparent),
+      radial-gradient(1.6px 1.6px at 49% 26%, #fff, transparent), radial-gradient(1.2px 1.2px at 58% 70%, #fff, transparent),
+      radial-gradient(1.8px 1.8px at 67% 18%, #fff, transparent), radial-gradient(1.2px 1.2px at 77% 52%, #fff, transparent),
+      radial-gradient(1.6px 1.6px at 86% 28%, #fff, transparent), radial-gradient(1.2px 1.2px at 93% 66%, #fff, transparent); }
+  body[data-time="dusk"] .stars { opacity: .9; }
+
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.8,.2,1); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  .tilt-1 { rotate: -4deg; } .tilt-2 { rotate: 1.5deg; translate: 0 22px; } .tilt-3 { rotate: 4deg; }
+  .lift { transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s; }
+  .lift:hover { transform: translateY(-8px) rotate(0deg); box-shadow: 0 30px 50px -24px #000a; }
+  .marquee { display: flex; width: max-content; animation: marq 40s linear infinite; }
+}
+
+/* Unlayered: win against the utility classes baked into utils/richText.jsx */
+.prose-day { font-size: 1.2rem; line-height: 1.8; }
+.prose-day p, .prose-day li { color: var(--fg); }
+.prose-day h1, .prose-day h2, .prose-day h3, .prose-day h4 { font-family: var(--font-display); font-weight: 700; color: var(--fg); }
+.prose-day blockquote { border-color: var(--accent); color: var(--muted); font-family: var(--font-display); font-size: 1.5rem; line-height: 1.3; }
+.prose-day a { color: var(--accent); text-decoration: underline; }
+.prose-day code { background: var(--line); color: var(--fg); }
+.prose-day img { border-radius: 24px; }
+
+@keyframes drift { from { transform: translateX(-30vw); } to { transform: translateX(130vw); } }
+@keyframes twinkle { 50% { opacity: .45; } }
+@keyframes marq { to { transform: translateX(-50%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .cloud, .marquee, .stars { animation: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  * { transition-duration: .01ms !important; }
+}
