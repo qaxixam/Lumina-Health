@@ -1,14 +1,14 @@
 import { Link } from "react-router";
-import { FALLBACK_IMAGE, avatarUrl, fixUrl, minutes, plainText } from "../utils/format";
+import { FALLBACK_IMAGE, avatarUrl, imgUrl, minutes, plainText, shortDate } from "../utils/format";
 import { ClockIcon } from "./Icons";
 
 function Cover({ image, category, readTime, className = "" }) {
   return (
     <div className={`relative overflow-hidden rounded-[26px] bg-sun/40 ${className}`}>
       <img
-        src={fixUrl(image)} alt="" loading="lazy" width="900" height="600"
+        src={imgUrl(image, 800)} alt="" loading="lazy" width="800" height="600"
         onError={(e) => { if (e.currentTarget.src !== FALLBACK_IMAGE) e.currentTarget.src = FALLBACK_IMAGE; }}
-        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+        className="h-full w-full object-cover object-[50%_25%] transition-transform duration-700 group-hover:scale-105"
       />
       {category && <span className="chip absolute bottom-3 left-3">{category}</span>}
       <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur">
@@ -24,7 +24,7 @@ function Byline({ authorName, authorAvatar, date }) {
       <img src={avatarUrl(authorName, authorAvatar)} alt="" className="h-7 w-7 rounded-full object-cover" loading="lazy" />
       <span className="font-semibold text-fg">{authorName}</span>
       {date && <span aria-hidden="true">·</span>}
-      {date && <span>{date.split(",").slice(0, 2).join(",")}</span>}
+      {date && <span>{shortDate(date)}</span>}
     </div>
   );
 }
@@ -37,7 +37,7 @@ export default function PostCard({ variant = "default", ...post }) {
   if (variant === "row") {
     return (
       <Link to={to} className="group flex items-center gap-4" aria-label={`Read: ${title}`}>
-        <img src={fixUrl(post.image)} alt="" width="120" height="120" loading="lazy" className="h-24 w-24 shrink-0 rounded-2xl object-cover" />
+        <img src={imgUrl(post.image, 240)} alt="" width="120" height="120" loading="lazy" className="h-24 w-24 shrink-0 rounded-2xl object-cover object-top" />
         <div>
           <span className="text-xs font-semibold text-accent">{post.category}</span>
           <h3 className="font-display text-lg font-bold leading-tight group-hover:underline">{title}</h3>
@@ -64,7 +64,7 @@ export default function PostCard({ variant = "default", ...post }) {
 
   return (
     <Link to={to} aria-label={`Read: ${title}`} className="group card block p-3 transition-shadow hover:shadow-[0_26px_50px_-30px_#000b]">
-      <Cover {...post} className="aspect-[3/2]" />
+      <Cover {...post} className="aspect-[4/3]" />
       <div className="px-3 pb-3 pt-4">
         <h3 className="font-display text-2xl font-bold leading-tight group-hover:underline decoration-2 underline-offset-4">{title}</h3>
         <p className="mt-2 line-clamp-2 text-muted">{plainText(description, 140)}</p>
